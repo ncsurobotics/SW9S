@@ -6,27 +6,31 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read # check out the repository
+
+# A new push to a PR cancels its older run
+concurrency:
+  group: build-test-doc-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
   CARGO_BUILD_WARNINGS: deny
 
+# The documentation site builds and publishes these docs itself, from its SW9S submodule
+# (ncsurobotics/documentation, .github/workflows/pages.yml). This workflow only checks that they build.
 jobs:
   build-test-doc:
+    name: Clippy, tests and docs
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: rustup update stable && rustup default stable
       - run: rustup component add clippy
       - run: cargo clippy --locked --all-targets --all-features --keep-going
       - run: cargo test --locked --all-targets --all-features
       - run: cargo doc --locked --no-deps --document-private-items --bin sw9s
-      - name: Deploy to main documentation repository
-        uses: tagus/git-deploy@v0.5.0
-        with:
-          changes: 
-          repository: git@github.com:${{ github.repository_owner }}/documentation.git
-          branch: gh-pages
-          ssh_key: ${{ secrets.DOCS_DEPLOY_KEY }}
-          name: AquaPack Robotics
-          email: aquapack@aquapackrobotics.org
-          clean_repo: false
