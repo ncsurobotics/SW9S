@@ -1,5 +1,5 @@
 # Checks the flake on pushes and PRs, and updates flake.lock each week.
-# A commit made with GITHUB_TOKEN starts no other workflow, so the next push checks an update again.
+# Updates go to the update-flake-lock branch and a PR, because main needs a PR with an approval.
 # The jobs run the shared workflow in ncsurobotics/.github, so a change there reaches each repository.
 name: Nix
 
@@ -31,7 +31,8 @@ jobs:
     name: Update
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     permissions:
-      contents: write # commit the update to main
+      contents: write # commit the update to its branch
+      pull-requests: write # open the PR
     # One update at a time
     concurrency:
       group: nix-update
@@ -40,3 +41,4 @@ jobs:
     with:
       check: om-ci
       update: true
+      branch: update-flake-lock
