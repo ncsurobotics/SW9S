@@ -5,7 +5,7 @@ use crate::{
     config::TestMissionConfig,
     logging::{bail, error, eyre, info, Result},
 };
-use std::{future::Future, pin::Pin, time::Duration, u64};
+use std::{future::Future, pin::Pin, time::Duration};
 
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;

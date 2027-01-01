@@ -23,7 +23,7 @@ use crate::{
     missions::run_mission,
 };
 
-use std::{time::Duration, u64::MAX};
+use std::time::Duration;
 use tokio::{spawn, time::sleep};
 use tokio_util::sync::CancellationToken;
 
@@ -106,7 +106,7 @@ async fn arm_handler(shutdown_token: CancellationToken, placeholder_arm_time: u6
             info!("Waiting for hardware arm");
             sleep(Duration::from_secs(placeholder_arm_time)).await;
             info!("Got hardware arm, waiting for disarm");
-            sleep(Duration::from_secs(MAX)).await;
+            sleep(Duration::from_secs(u64::MAX)).await;
             info!("Got disarm, shutting down");
         })
         .await;
