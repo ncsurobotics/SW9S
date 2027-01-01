@@ -9,7 +9,7 @@
       # On darwin, you may need framework dependencies like IOKit.
       # The default SDK now provides these automatically - no need to specify them.
       # buildInputs = lib.optionals pkgs.stdenv.isDarwin [ pkgs.apple-sdk ];
-      buildInputs = with pkgs; [pkg-config openssl];
+      buildInputs = with pkgs; [ pkg-config openssl ];
     };
     packages.default = self'.packages.sw9s;
   };
